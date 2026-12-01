@@ -195,27 +195,74 @@
   }
   .kasbon-table tfoot td.num { text-align: right; }
 
+  .detail-toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 14px; }
+  .detail-toolbar .dt-btn {
+    border:1px solid #cfd8ea; background:#fff; color:#1f3b73; font-weight:600; font-size:12px;
+    padding:6px 12px; border-radius:6px; cursor:pointer; font-family:inherit;
+  }
+  .detail-toolbar .dt-btn:hover { background:#e8eef8; }
+  .detail-toolbar .dt-info { font-size:12px; color:#556; margin-left:auto; }
   .detail-block {
     background: #fff; border: 1px solid #e0e4ee; border-radius: 8px;
-    margin-bottom: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    margin-bottom: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.05);
   }
   .detail-block .db-header {
-    background: #1f3b73; color: #fff; padding: 9px 14px;
-    font-weight: 700; font-size: 13px; display: flex; justify-content: space-between;
+    background: #1f3b73; color: #fff; padding: 10px 14px; cursor: pointer; user-select: none;
+    display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13px;
   }
-  .detail-block table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .detail-block .db-header:hover { background: #274a8f; }
+  .detail-block .db-caret { font-size: 10px; transition: transform .15s; flex: none; }
+  .detail-block.collapsed .db-caret { transform: rotate(-90deg); }
+  .detail-block .db-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .detail-block .db-meta { font-weight: 500; font-size: 11.5px; opacity: .85; white-space: nowrap; }
+  .detail-block .db-total { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .detail-block.collapsed .db-body { display: none; }
+  .db-scroll { overflow-x: auto; }
+  .detail-block table { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; min-width: 460px; }
   .detail-block th {
     background: #e8eef8; color: #1f3b73; padding: 7px 12px;
     text-align: left; font-weight: 700; font-size: 11px; border-bottom: 1px solid #cfd8ea;
   }
-  .detail-block th.num { text-align: right; }
-  .detail-block td { padding: 6px 12px; border-bottom: 1px solid #f0f2f7; }
-  .detail-block td.num { text-align: right; }
+  .detail-block th.num, .detail-block td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .detail-block th.center, .detail-block td.center { text-align: center; }
+  .detail-block td { padding: 7px 12px; border-bottom: 1px solid #f0f2f7; vertical-align: top; overflow-wrap: anywhere; }
+  .detail-block tbody tr:nth-child(even) td { background: #fafbfd; }
+  .detail-block tbody tr:hover td { background: #eef3fb; }
   .detail-block tfoot td {
     background: #fef3c7; font-weight: 700; color: #7b341e;
-    padding: 7px 12px; border-top: 1px solid #ed8936;
+    padding: 8px 12px; border-top: 1px solid #ed8936;
   }
-  .detail-block tfoot td.num { text-align: right; }
+  .detail-grand {
+    margin-top: 6px; padding: 12px 16px; border-radius: 8px; background: #1f3b73; color: #fff;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-weight: 800; font-size: 14px;
+  }
+  @media (max-width: 600px) {
+    .kat-scroll, .detail-scroll, .kasbon-scroll, .harian-scroll { padding: 14px 12px; }
+    .detail-block .db-header { flex-wrap: wrap; }
+    .detail-block .db-total { width: 100%; padding-left: 20px; }
+    .detail-toolbar .dt-info { margin-left: 0; width: 100%; }
+  }
+
+  .kat-table tbody tr.sub-row td { background: #fbfcfe !important; font-size: 12px; color: #556; height: 26px; padding: 4px 14px; }
+  .kat-table tbody tr.sub-row td:nth-child(2) { padding-left: 34px; }
+  .kat-table tbody tr.sub-row small { color: #889; margin-left: 8px; }
+  .detail-block tbody tr.sub-head td { background: #eef3fb; color: #1f3b73; font-weight: 700; font-size: 12px; border-bottom: 1px solid #cfd8ea; padding: 6px 12px; }
+  .detail-block .sh-meta { font-weight: 500; color: #667; margin-left: 8px; font-size: 11px; }
+  .detail-block tbody tr.sel td { background: #fff8e1 !important; }
+  .detail-block input[type=checkbox] { cursor: pointer; width: 15px; height: 15px; }
+  .mv-mark { color: #b45309; font-size: 11px; cursor: help; }
+  .dt-btn.dt-move { background: #1f3b73; color: #fff; border-color: #1f3b73; }
+  .dt-btn.dt-move:hover { background: #274a8f; }
+  .dt-btn.dt-move:disabled { opacity: .45; cursor: not-allowed; }
+  #moveModal .modal { min-width: min(440px, 92vw); }
+  .mv-list { margin: 0 0 14px; padding-left: 18px; font-size: 12.5px; max-height: 130px; overflow: auto; }
+  .mv-list small { color: #889; }
+  .mv-lbl { display: block; font-size: 12px; font-weight: 700; color: #1f3b73; margin-bottom: 4px; }
+  .mv-input { width: 100%; padding: 8px 10px; font-size: 13px; border: 1px solid #cfd8ea; border-radius: 6px; margin-bottom: 10px; font-family: inherit; background: #fff; color: inherit; box-sizing: border-box; }
+  .mv-chk { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; cursor: pointer; margin-top: 4px; }
+  .mv-chk input { margin-top: 2px; }
+  .modal-footer .btn.primary { background: #1f3b73; color: #fff; border-color: #1f3b73; }
+  .modal-footer .btn.primary:hover { background: #274a8f; }
 
   .bulanan-scroll { flex: 1; min-height: 0; overflow: auto; padding: 14px; background: #f5f6fa; }
   .month-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
@@ -392,6 +439,13 @@
   :root[data-theme="dark"] .detail-block th { background: #1c2a44; color: #9ecbff; border-color: #30363d; }
   :root[data-theme="dark"] .detail-block td { border-color: #30363d; }
   :root[data-theme="dark"] .detail-block tfoot td { background: #3a2f10; color: #f0b429; border-top-color: #b45309; }
+  :root[data-theme="dark"] .detail-block .db-header:hover { background: #28364d; }
+  :root[data-theme="dark"] .detail-block tbody tr:nth-child(even) td { background: #1c2128; }
+  :root[data-theme="dark"] .detail-block tbody tr:hover td { background: #212a38; }
+  :root[data-theme="dark"] .detail-toolbar .dt-btn { background: #161b22; color: #9ecbff; border-color: #30363d; }
+  :root[data-theme="dark"] .detail-toolbar .dt-btn:hover { background: #1c2a44; }
+  :root[data-theme="dark"] .detail-toolbar .dt-info { color: #8b949e; }
+  :root[data-theme="dark"] .detail-grand { background: #1c2a44; color: #9ecbff; }
   :root[data-theme="dark"] .month-card .mc-row { border-color: #30363d; } :root[data-theme="dark"] .month-card .mc-row:last-child { color: #58a6ff; }
   :root[data-theme="dark"] .matrix-wrap td { border-color: #30363d; } :root[data-theme="dark"] .matrix-wrap tr:nth-child(even) td { background: #1c2128; }
   :root[data-theme="dark"] .matrix-wrap tr.total-row td { background: #3a3020 !important; color: #ffd666; border-top-color: #b45309; }
@@ -406,6 +460,13 @@
   :root[data-theme="dark"] .month-item .lbl { color: #e6edf3; }
   :root[data-theme="dark"] .month-item .cnt { background: #0d1117; color: #8b949e; }
   :root[data-theme="dark"] .modal-body .select-all-row { border-color: #30363d; color: #58a6ff; }
+  :root[data-theme="dark"] .kat-table tbody tr.sub-row td { background: #12171e !important; color: #8b949e; }
+  :root[data-theme="dark"] .detail-block tbody tr.sub-head td { background: #1c2a44; color: #9ecbff; border-color: #30363d; }
+  :root[data-theme="dark"] .detail-block tbody tr.sel td { background: #3a2f10 !important; }
+  :root[data-theme="dark"] .mv-lbl { color: #58a6ff; }
+  :root[data-theme="dark"] .mv-input { background: #0d1117; border-color: #30363d; }
+  :root[data-theme="dark"] .dt-btn.dt-move { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  :root[data-theme="dark"] .modal-footer .btn.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
 </style>
 </head>
 <body>
@@ -416,6 +477,20 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="moveModal">
+  <div class="modal">
+    <div class="modal-header">
+      📂 Pindahkan Kategori
+      <button class="close-x" onclick="closeMoveModal()" title="Tutup">×</button>
+    </div>
+    <div class="modal-body" id="moveBody"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeMoveModal()">Batal</button>
+      <button class="btn primary" onclick="confirmMove()">Pindahkan</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal-overlay" id="deleteModal">
   <div class="modal">
@@ -540,6 +615,29 @@ const IDB_STORE = 'kas-kecil-data';
 const IDB_KEY   = 'latest';
 
 /* ===================== CATEGORIZATION ===================== */
+/* Override kategori manual (berlaku per keterangan, tersimpan di browser) */
+let catOverrides = {};
+function normKet(k) { return String(k == null ? '' : k).toLowerCase().replace(/\s+/g, ' ').trim(); }
+function resolveKategori(e) {
+  if (e && e.kategoriManual) return e.kategoriManual;
+  const o = catOverrides[normKet(e && e.keterangan)];
+  return o || categorize(e && e.keterangan);
+}
+/* Sub kategori: "Uang bensin engkel" / "Bensin Engkel" / "bensin engkel" -> "Bensin Engkel" */
+function subBBM(ket) {
+  let t = String(ket || '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/^uang\s+/, '');
+  if (!t) return '(Tanpa keterangan)';
+  const ACR = ['bri', 'bca', 'bni', 'bsi', 'btn', 'bpd', 'cimb', 'pt', 'cv'];
+  return t.split(' ').map(w => ACR.includes(w) ? w.toUpperCase() : w.replace(/(^|[\/&-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/^[a-z]/, c => c.toUpperCase())).join(' ');
+}
+const SUB_RULES = { 'BIAYA BBM': subBBM };
+function groupBySub(cat, items) {
+  const fn = SUB_RULES[cat]; if (!fn) return null;
+  const m = new Map();
+  items.forEach(e => { const k = fn(e.keterangan); if (!m.has(k)) m.set(k, []); m.get(k).push(e); });
+  return [...m.entries()].map(([name, list]) => ({ name, items: list, total: list.reduce((s, e) => s + e.jumlah, 0) }))
+    .sort((a, b) => b.total - a.total);
+}
 function categorize(ket) {
   const k = (ket || '').toLowerCase();
   if (k.includes('uang makan')) return 'BIAYA UANG MAKAN';
@@ -758,7 +856,7 @@ function parseKasKecil(wb, fileName) {
       tanggal: ymd,
       keterangan: ketStr,
       jumlah: amount,
-      kategori: categorize(ketStr),
+      kategori: resolveKategori({ keterangan: ketStr }),
       bulan: monthKeyFromYMD(ymd),
       tahun: currentParts.y,
       sumber: fileName
@@ -865,6 +963,7 @@ function saveToIDB(silent) {
   idbSave({
     expenses: allExpenses,
     kasbon: allKasbon,
+    overrides: catOverrides,
     files: uploadedFiles,
     savedAt: Date.now(),
   }).then(() => {
@@ -881,7 +980,8 @@ async function tryAutoLoad() {
     showLoading('Memuat data tersimpan...');
     const saved = await idbLoad();
     if (!saved || (!saved.expenses?.length && !saved.kasbon?.length)) { hideLoading(); return false; }
-    allExpenses = (saved.expenses || []).map(e => Object.assign(e, { kategori: categorize(e.keterangan) }));
+    catOverrides = saved.overrides || {};
+    allExpenses = (saved.expenses || []).map(e => Object.assign(e, { kategori: resolveKategori(e) }));
     allKasbon   = saved.kasbon   || [];
     uploadedFiles = saved.files || [];
     refreshUI();
@@ -1214,34 +1314,175 @@ function renderKategori() {
   html += '<table class="kat-table"><thead><tr><th class="center" style="width:60px">No</th><th>Kategori</th><th class="num" style="width:180px">Total (Rp)</th></tr></thead><tbody>';
   catList.forEach(([cat, total], i) => {
     html += `<tr><td class="center">${i + 1}</td><td>${escHtml(cat)}</td><td class="num">${fmt(total)}</td></tr>`;
+    const subs = groupBySub(cat, data.filter(e => e.kategori === cat));
+    if (subs) subs.forEach(sg => {
+      html += `<tr class="sub-row"><td></td><td>↳ ${escHtml(sg.name)}<small>${sg.items.length} transaksi</small></td><td class="num">${fmt(sg.total)}</td></tr>`;
+    });
   });
   html += `</tbody><tfoot><tr><td class="center" colspan="2">TOTAL PENGELUARAN KAS KECIL</td><td class="num">${fmt(grand)}</td></tr></tfoot></table>`;
   wrap.innerHTML = html;
 }
 
 /* ===================== 3. DETAIL ===================== */
+const _detailCollapsed = new Set();
+function toggleDetailCat(idx) {
+  const el = document.querySelector('#wrap-detail .detail-block[data-cat="' + idx + '"]');
+  if (!el) return;
+  const nowCollapsed = el.classList.toggle('collapsed');
+  const name = el.getAttribute('data-name');
+  if (nowCollapsed) _detailCollapsed.add(name); else _detailCollapsed.delete(name);
+  el.querySelector('.db-header').setAttribute('aria-expanded', String(!nowCollapsed));
+}
+function setAllDetail(collapse) {
+  document.querySelectorAll('#wrap-detail .detail-block').forEach(el => {
+    el.classList.toggle('collapsed', collapse);
+    el.querySelector('.db-header').setAttribute('aria-expanded', String(!collapse));
+    const name = el.getAttribute('data-name');
+    if (collapse) _detailCollapsed.add(name); else _detailCollapsed.delete(name);
+  });
+}
+let _detailRows = [], _detailCats = [];
+const _detailSel = new Set();
 function renderDetail() {
   const wrap = document.getElementById('wrap-detail');
   const data = applyFilter(allExpenses);
-  if (!data.length) { wrap.innerHTML = '<div class="empty">Tidak ada data untuk filter ini.</div>'; return; }
+  if (!data.length) { wrap.innerHTML = '<div class="empty">Tidak ada data untuk filter ini.</div>'; _detailSel.clear(); return; }
+  const inData = new Set(data);
+  [..._detailSel].forEach(o => { if (!inData.has(o)) _detailSel.delete(o); });
   const periode = getPeriodeLabel(data);
+  const byCat = {};
+  data.forEach(e => { (byCat[e.kategori] = byCat[e.kategori] || []).push(e); });
+  const catList = Object.entries(byCat)
+    .map(([cat, items]) => ({ cat, items: items.slice().sort((a, b) => a.tanggal.localeCompare(b.tanggal) || String(a.keterangan).localeCompare(String(b.keterangan))), total: items.reduce((s, e) => s + e.jumlah, 0) }))
+    .sort((a, b) => b.total - a.total);
+  const grand = catList.reduce((s, c) => s + c.total, 0);
+  _detailRows = []; _detailCats = catList;
+
+  const rowHTML = (e, no) => {
+    const i = _detailRows.push(e) - 1;
+    const on = _detailSel.has(e);
+    const moved = e.kategoriManual || catOverrides[normKet(e.keterangan)];
+    return `<tr${on ? ' class="sel"' : ''}><td class="center"><input type="checkbox" class="dsel" ${on ? 'checked' : ''} onchange="detailSelRow(${i},this.checked)"></td><td class="center">${no}</td><td>${escHtml(fmtDateDMY(e.tanggal))}</td><td>${escHtml(e.keterangan)}${moved ? ' <span class="mv-mark" title="Kategori dipindahkan manual">✎</span>' : ''}</td><td class="num">${fmt(e.jumlah)}</td></tr>`;
+  };
+
   let html = `<div class="kat-title">DETAIL PENGELUARAN ${escHtml(periode)} - PER KATEGORI</div>`;
   html += `<div class="kat-sumber">Sumber: Laporan Kas Kecil</div>`;
-  const byCat = {};
-  data.forEach(e => { if (!byCat[e.kategori]) byCat[e.kategori] = []; byCat[e.kategori].push(e); });
-  const catList = Object.entries(byCat).sort((a, b) => b[1].reduce((s,e)=>s+e.jumlah,0) - a[1].reduce((s,e)=>s+e.jumlah,0));
-  let grand = 0;
-  catList.forEach(([cat, items]) => {
-    items.sort((a, b) => a.tanggal.localeCompare(b.tanggal));
-    const subtotal = items.reduce((s,e) => s + e.jumlah, 0);
-    grand += subtotal;
-    html += `<div class="detail-block"><div class="db-header"><span>${escHtml(cat)}</span><span>Total: Rp ${fmt(subtotal)}</span></div>`;
-    html += '<table><thead><tr><th style="width:120px">Tanggal</th><th>Keterangan</th><th class="num" style="width:140px">Jumlah (Rp)</th></tr></thead><tbody>';
-    items.forEach(e => { html += `<tr><td>${escHtml(fmtDateDMY(e.tanggal))}</td><td>${escHtml(e.keterangan)}</td><td class="num">${fmt(e.jumlah)}</td></tr>`; });
-    html += `</tbody><tfoot><tr><td colspan="2">Subtotal</td><td class="num">${fmt(subtotal)}</td></tr></tfoot></table></div>`;
+  html += `<div class="detail-toolbar"><button type="button" class="dt-btn" onclick="setAllDetail(false)">Buka semua</button><button type="button" class="dt-btn" onclick="setAllDetail(true)">Tutup semua</button><button type="button" class="dt-btn dt-move" id="dtMoveBtn" onclick="openMoveModal()" disabled>📂 Pindahkan terpilih (0)</button><button type="button" class="dt-btn" id="dtClearBtn" onclick="detailClearSel()" style="display:none">Batal pilih</button><span class="dt-info">${catList.length} kategori · ${data.length} transaksi</span></div>`;
+
+  catList.forEach((c, idx) => {
+    const pct = grand ? (c.total / grand * 100) : 0;
+    const collapsed = _detailCollapsed.has(c.cat);
+    const allSel = c.items.length && c.items.every(e => _detailSel.has(e));
+    html += `<div class="detail-block${collapsed ? ' collapsed' : ''}" data-cat="${idx}" data-name="${escHtml(c.cat)}">`;
+    html += `<div class="db-header" role="button" tabindex="0" aria-expanded="${!collapsed}" onclick="toggleDetailCat(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDetailCat(${idx});}">`;
+    html += `<span class="db-caret">▼</span><span class="db-name">${escHtml(c.cat)}</span><span class="db-meta">${c.items.length} transaksi · ${pct.toFixed(1).replace('.', ',')}%</span><span class="db-total">Total: Rp ${fmt(c.total)}</span></div>`;
+    html += '<div class="db-body"><div class="db-scroll"><table><colgroup><col style="width:38px"><col style="width:46px"><col style="width:100px"><col><col style="width:140px"></colgroup>';
+    html += `<thead><tr><th class="center"><input type="checkbox" title="Pilih semua di kategori ini" ${allSel ? 'checked' : ''} onchange="detailSelBlock(${idx},this.checked)"></th><th class="center">No</th><th>Tanggal</th><th>Keterangan</th><th class="num">Jumlah (Rp)</th></tr></thead><tbody>`;
+    const subs = groupBySub(c.cat, c.items);
+    if (subs) {
+      subs.forEach(sg => {
+        html += `<tr class="sub-head"><td colspan="4">↳ ${escHtml(sg.name)}<span class="sh-meta">${sg.items.length} transaksi</span></td><td class="num">${fmt(sg.total)}</td></tr>`;
+        sg.items.forEach((e, i) => { html += rowHTML(e, i + 1); });
+      });
+    } else {
+      c.items.forEach((e, i) => { html += rowHTML(e, i + 1); });
+    }
+    html += `</tbody><tfoot><tr><td colspan="4">Subtotal ${escHtml(c.cat)}</td><td class="num">${fmt(c.total)}</td></tr></tfoot></table></div></div></div>`;
   });
-  html += `<div class="kat-title" style="margin-top:18px;font-size:14px;">TOTAL SEMUA PENGELUARAN KAS KECIL: Rp ${fmt(grand)}</div>`;
+  html += `<div class="detail-grand"><span>TOTAL SEMUA PENGELUARAN KAS KECIL</span><span>Rp ${fmt(grand)}</span></div>`;
   wrap.innerHTML = html;
+  syncDetailSel();
+}
+
+/* ---- Pilih transaksi ---- */
+function detailSelRow(i, on) {
+  const e = _detailRows[i]; if (!e) return;
+  if (on) _detailSel.add(e); else _detailSel.delete(e);
+  const cb = document.querySelectorAll('#wrap-detail input.dsel')[i];
+  if (cb) cb.closest('tr').classList.toggle('sel', on);
+  syncDetailSel();
+}
+function detailSelBlock(idx, on) {
+  const c = _detailCats[idx]; if (!c) return;
+  c.items.forEach(e => { if (on) _detailSel.add(e); else _detailSel.delete(e); });
+  const block = document.querySelector('#wrap-detail .detail-block[data-cat="' + idx + '"]');
+  if (block) block.querySelectorAll('tbody input.dsel').forEach(cb => { cb.checked = on; cb.closest('tr').classList.toggle('sel', on); });
+  syncDetailSel();
+}
+function detailClearSel() {
+  _detailSel.clear();
+  document.querySelectorAll('#wrap-detail input[type=checkbox]').forEach(cb => { cb.checked = false; });
+  document.querySelectorAll('#wrap-detail tr.sel').forEach(tr => tr.classList.remove('sel'));
+  syncDetailSel();
+}
+function syncDetailSel() {
+  const n = _detailSel.size;
+  const b = document.getElementById('dtMoveBtn');
+  if (b) { b.disabled = !n; b.textContent = '📂 Pindahkan terpilih (' + n + ')'; }
+  const cl = document.getElementById('dtClearBtn'); if (cl) cl.style.display = n ? '' : 'none';
+  document.querySelectorAll('#wrap-detail .detail-block').forEach(el => {
+    const c = _detailCats[+el.getAttribute('data-cat')]; const h = el.querySelector('thead input');
+    if (c && h) h.checked = c.items.length > 0 && c.items.every(e => _detailSel.has(e));
+  });
+}
+
+/* ---- Pindah kategori ---- */
+function openMoveModal() {
+  const items = [..._detailSel]; if (!items.length) return;
+  const keys = new Set(items.map(e => normKet(e.keterangan)));
+  const others = allExpenses.filter(e => keys.has(normKet(e.keterangan)) && !_detailSel.has(e)).length;
+  const cats = [...new Set(Object.keys(CAT_COLORS).concat(allExpenses.map(e => e.kategori)))].sort();
+  const distinct = [...new Map(items.map(e => [normKet(e.keterangan), e])).values()];
+  const preview = distinct.slice(0, 6).map(e => `<li>${escHtml(e.keterangan)} <small>(${escHtml(e.kategori)})</small></li>`).join('')
+    + (distinct.length > 6 ? `<li><small>+${distinct.length - 6} keterangan lainnya</small></li>` : '');
+  document.getElementById('moveBody').innerHTML = `
+    <p class="hint"><b>${items.length}</b> transaksi dipilih:</p>
+    <ul class="mv-list">${preview}</ul>
+    <label class="mv-lbl" for="mvTarget">Pindahkan ke kategori</label>
+    <select id="mvTarget" class="mv-input" onchange="mvTargetChanged()">
+      <option value="">— pilih kategori —</option>
+      ${cats.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('')}
+      <option value="__new__">＋ Kategori baru…</option>
+      <option value="__auto__">↩ Kembalikan ke kategori otomatis</option>
+    </select>
+    <input type="text" id="mvNew" class="mv-input" placeholder="Nama kategori baru, mis. BIAYA KANTOR" style="display:none">
+    <label class="mv-chk" id="mvAllRow"><input type="checkbox" id="mvAll" checked>
+      <span>Terapkan ke semua transaksi dengan keterangan yang sama${others ? ` (+${others} transaksi lain di bulan lain/file lain)` : ''}, termasuk saat upload berikutnya</span></label>`;
+  document.getElementById('moveModal').classList.add('show');
+}
+function mvTargetChanged() {
+  const v = document.getElementById('mvTarget').value;
+  const n = document.getElementById('mvNew');
+  n.style.display = v === '__new__' ? '' : 'none';
+  if (v === '__new__') n.focus();
+  document.getElementById('mvAllRow').style.display = v === '__auto__' ? 'none' : '';
+}
+function closeMoveModal() { document.getElementById('moveModal').classList.remove('show'); }
+function confirmMove() {
+  let target = document.getElementById('mvTarget').value;
+  if (!target) { showToast('⚠️ Pilih kategori tujuan dulu'); return; }
+  if (target === '__new__') {
+    target = document.getElementById('mvNew').value.trim().replace(/\s+/g, ' ').toUpperCase();
+    if (!target) { showToast('⚠️ Isi nama kategori baru'); return; }
+  }
+  const items = [..._detailSel];
+  const keys = new Set(items.map(e => normKet(e.keterangan)));
+  const all = document.getElementById('mvAll').checked;
+  if (target === '__auto__') {
+    keys.forEach(k => delete catOverrides[k]);
+    allExpenses.forEach(e => { if (keys.has(normKet(e.keterangan))) delete e.kategoriManual; });
+  } else if (all) {
+    keys.forEach(k => { catOverrides[k] = target; });
+    allExpenses.forEach(e => { if (keys.has(normKet(e.keterangan))) delete e.kategoriManual; });
+  } else {
+    items.forEach(e => { e.kategoriManual = target; });
+  }
+  allExpenses.forEach(e => { e.kategori = resolveKategori(e); });
+  _detailSel.clear();
+  closeMoveModal();
+  saveToIDB(true);
+  renderAll();
+  showToast(target === '__auto__' ? '↩ Dikembalikan ke kategori otomatis' : `✅ ${items.length} transaksi dipindah ke ${target}`, 3000);
 }
 
 /* ===================== 4. KASBON ===================== */
