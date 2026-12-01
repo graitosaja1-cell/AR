@@ -250,6 +250,12 @@
   .detail-block .sh-meta { font-weight: 500; color: #667; margin-left: 8px; font-size: 11px; }
   .detail-block tbody tr.sel td { background: #fff8e1 !important; }
   .detail-block input[type=checkbox] { cursor: pointer; width: 15px; height: 15px; }
+  .detail-block .db-xl {
+    background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4);
+    border-radius: 5px; font-size: 11px; font-weight: 600; padding: 3px 9px; cursor: pointer;
+    white-space: nowrap; font-family: inherit; flex: none;
+  }
+  .detail-block .db-xl:hover { background: rgba(255,255,255,.3); }
   .mv-mark { color: #b45309; font-size: 11px; cursor: help; }
   .dt-btn.dt-move { background: #1f3b73; color: #fff; border-color: #1f3b73; }
   .dt-btn.dt-move:hover { background: #274a8f; }
@@ -1367,15 +1373,15 @@ function renderDetail() {
 
   let html = `<div class="kat-title">DETAIL PENGELUARAN ${escHtml(periode)} - PER KATEGORI</div>`;
   html += `<div class="kat-sumber">Sumber: Laporan Kas Kecil</div>`;
-  html += `<div class="detail-toolbar"><button type="button" class="dt-btn" onclick="setAllDetail(false)">Buka semua</button><button type="button" class="dt-btn" onclick="setAllDetail(true)">Tutup semua</button><button type="button" class="dt-btn dt-move" id="dtMoveBtn" onclick="openMoveModal()" disabled>📂 Pindahkan terpilih (0)</button><button type="button" class="dt-btn" id="dtClearBtn" onclick="detailClearSel()" style="display:none">Batal pilih</button><span class="dt-info">${catList.length} kategori · ${data.length} transaksi</span></div>`;
+  html += `<div class="detail-toolbar"><button type="button" class="dt-btn" onclick="setAllDetail(false)">Buka semua</button><button type="button" class="dt-btn" onclick="setAllDetail(true)">Tutup semua</button><button type="button" class="dt-btn" onclick="exportDetailAllSheets()" title="Satu file Excel, satu sheet untuk tiap kategori">⬇ Excel semua kategori</button><button type="button" class="dt-btn dt-move" id="dtMoveBtn" onclick="openMoveModal()" disabled>📂 Pindahkan terpilih (0)</button><button type="button" class="dt-btn" id="dtClearBtn" onclick="detailClearSel()" style="display:none">Batal pilih</button><span class="dt-info">${catList.length} kategori · ${data.length} transaksi</span></div>`;
 
   catList.forEach((c, idx) => {
     const pct = grand ? (c.total / grand * 100) : 0;
     const collapsed = _detailCollapsed.has(c.cat);
     const allSel = c.items.length && c.items.every(e => _detailSel.has(e));
     html += `<div class="detail-block${collapsed ? ' collapsed' : ''}" data-cat="${idx}" data-name="${escHtml(c.cat)}">`;
-    html += `<div class="db-header" role="button" tabindex="0" aria-expanded="${!collapsed}" onclick="toggleDetailCat(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDetailCat(${idx});}">`;
-    html += `<span class="db-caret">▼</span><span class="db-name">${escHtml(c.cat)}</span><span class="db-meta">${c.items.length} transaksi · ${pct.toFixed(1).replace('.', ',')}%</span><span class="db-total">Total: Rp ${fmt(c.total)}</span></div>`;
+    html += `<div class="db-header" role="button" tabindex="0" aria-expanded="${!collapsed}" onclick="toggleDetailCat(${idx})" onkeydown="if(event.target!==this)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDetailCat(${idx});}">`;
+    html += `<span class="db-caret">▼</span><span class="db-name">${escHtml(c.cat)}</span><span class="db-meta">${c.items.length} transaksi · ${pct.toFixed(1).replace('.', ',')}%</span><button type="button" class="db-xl" title="Simpan tabel ini ke Excel" onclick="event.stopPropagation();exportDetailCat(${idx})">⬇ Excel</button><span class="db-total">Total: Rp ${fmt(c.total)}</span></div>`;
     html += '<div class="db-body"><div class="db-scroll"><table><colgroup><col style="width:38px"><col style="width:46px"><col style="width:100px"><col><col style="width:140px"></colgroup>';
     html += `<thead><tr><th class="center"><input type="checkbox" title="Pilih semua di kategori ini" ${allSel ? 'checked' : ''} onchange="detailSelBlock(${idx},this.checked)"></th><th class="center">No</th><th>Tanggal</th><th>Keterangan</th><th class="num">Jumlah (Rp)</th></tr></thead><tbody>`;
     const subs = groupBySub(c.cat, c.items);
@@ -2031,6 +2037,77 @@ function exportAll() {
       alert('Gagal export: ' + e.message);
     }
   }, 50);
+}
+
+/* ===== Export Detail Per Kategori: satu tabel = satu file / satu sheet ===== */
+function safeSheetName(name, used) {
+  let base = String(name || 'Kategori').replace(/[\[\]:*?\/\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 31) || 'Kategori';
+  let n = base, k = 2;
+  while (used && used.has(n.toLowerCase())) { const suf = ' (' + k++ + ')'; n = base.slice(0, 31 - suf.length) + suf; }
+  if (used) used.add(n.toLowerCase());
+  return n;
+}
+function styledCategorySheet(cat, items, periode) {
+  const aoa = [
+    [`DETAIL PENGELUARAN ${periode} - ${cat}`],
+    ['Sumber: Laporan Kas Kecil'],
+    [],
+    ['No', 'Tanggal', 'Keterangan', 'Jumlah (Rp)'],
+  ];
+  const kinds = [null, null, null, 'head'];
+  const total = items.reduce((s, e) => s + e.jumlah, 0);
+  const subs = groupBySub(cat, items);
+  if (subs) {
+    subs.forEach(sg => {
+      aoa.push([`↳ ${sg.name}  (${sg.items.length} transaksi)`, '', '', sg.total]); kinds.push('sub');
+      sg.items.forEach((e, i) => { aoa.push([i + 1, fmtDateDMY(e.tanggal), e.keterangan, e.jumlah]); kinds.push('item'); });
+    });
+  } else {
+    items.forEach((e, i) => { aoa.push([i + 1, fmtDateDMY(e.tanggal), e.keterangan, e.jumlah]); kinds.push('item'); });
+  }
+  aoa.push([`TOTAL ${cat}`, '', '', total]); kinds.push('foot');
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{ wch: 7 }, { wch: 12 }, { wch: 52 }, { wch: 18 }];
+  const merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 3 } }];
+  setS(ws, 0, 0, XL.title); setS(ws, 1, 0, XL.subtitle);
+  styleRow(ws, 3, [XL.hC, XL.hC, XL.hL, XL.hR]);
+  for (let r = 4; r < aoa.length; r++) {
+    const kd = kinds[r];
+    if (kd === 'item') styleRow(ws, r, [XL.cC, XL.cC, XL.cL, XL.cR]);
+    else if (kd === 'sub') { merges.push({ s: { r, c: 0 }, e: { r, c: 2 } }); styleRow(ws, r, [XL.dayL, XL.dayL, XL.dayL, XL.dayR]); }
+    else if (kd === 'foot') { merges.push({ s: { r, c: 0 }, e: { r, c: 2 } }); styleRow(ws, r, [XL.fL, XL.fL, XL.fL, XL.fR]); }
+  }
+  ws['!merges'] = merges;
+  ws['!rows'] = [{ hpt: 24 }, { hpt: 16 }, { hpt: 8 }, { hpt: 22 }];
+  return ws;
+}
+function exportDetailCat(idx) {
+  const c = _detailCats[idx]; if (!c) return;
+  try {
+    const periode = getPeriodeLabel(applyFilter(allExpenses));
+    const wb = XLSX.utils.book_new();
+    const name = safeSheetName(c.cat.replace(/^BIAYA\s+/, ''));
+    XLSX.utils.book_append_sheet(wb, styledCategorySheet(c.cat, c.items, periode), name);
+    const tag = periodeFileTag(c.items);
+    const fname = 'Kas_Kecil_' + c.cat.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + '_' + tag + '.xlsx';
+    writeStyledXlsx(wb, fname);
+    showToast('✅ ' + c.cat + ' tersimpan ke Excel', 2500);
+  } catch (e) { console.error(e); alert('Gagal export: ' + e.message); }
+}
+function exportDetailAllSheets() {
+  if (!_detailCats.length) return;
+  try {
+    const data = applyFilter(allExpenses);
+    const periode = getPeriodeLabel(data);
+    const wb = XLSX.utils.book_new(); const used = new Set();
+    _detailCats.forEach(c => {
+      const name = safeSheetName(c.cat.replace(/^BIAYA\s+/, ''), used);
+      XLSX.utils.book_append_sheet(wb, styledCategorySheet(c.cat, c.items, periode), name);
+    });
+    writeStyledXlsx(wb, 'Kas_Kecil_Detail_Per_Kategori_' + periodeFileTag(data) + '.xlsx');
+    showToast('✅ ' + _detailCats.length + ' sheet kategori tersimpan', 2500);
+  } catch (e) { console.error(e); alert('Gagal export: ' + e.message); }
 }
 
 /* ===================== TABS ===================== */
