@@ -346,17 +346,116 @@ function handleFile(file) {
   };
   rd.readAsArrayBuffer(file);
 }
+/* ===================== EXPORT EXCEL (SIAP CETAK) ===================== */
+const XL_NAVY = '1F3B73', XL_LINE = 'B7C3DC', XL_ZEBRA = 'F3F6FB', XL_FONT = 'Arial';
+function xlBorder(c, top) {
+  const t = { style: 'thin', color: { rgb: c || XL_LINE } };
+  return { top: top || t, bottom: t, left: t, right: t };
+}
+function xlSet(ws, r, c, st) { const cell = ws[XLSX.utils.encode_cell({ r, c })]; if (cell) cell.s = st; }
+/* Sisipkan pengaturan cetak (A4, muat 1 halaman lebar, ulang judul kolom, nomor halaman) ke XML sheet */
+function patchPrintXml(xml, headRow) {
+  let x = xml;
+  if (/<sheetPr\b[^>]*\/>/.test(x)) x = x.replace(/<sheetPr\b([^>]*)\/>/, '<sheetPr$1><pageSetUpPr fitToPage="1"/></sheetPr>');
+  else if (/<sheetPr\b/.test(x)) x = x.replace(/<\/sheetPr>/, '<pageSetUpPr fitToPage="1"/></sheetPr>');
+  else x = x.replace(/(<worksheet\b[^>]*>)/, '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
+  const pane = '<pane ySplit="' + headRow + '" topLeftCell="A' + (headRow + 1) + '" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A' + (headRow + 1) + '" sqref="A' + (headRow + 1) + '"/>';
+  x = x.replace(/<sheetViews>[\s\S]*?<\/sheetViews>/, '<sheetViews><sheetView showGridLines="0" workbookViewId="0">' + pane + '</sheetView></sheetViews>');
+  x = x.replace(/(<pageMargins\b)/, '<printOptions horizontalCentered="1"/>$1');
+  const foot = '&amp;L&amp;8Laporan Kas Besar&amp;C&amp;8Halaman &amp;P dari &amp;N&amp;R&amp;8Dicetak: &amp;D';
+  x = x.replace(/(<pageMargins\b[^>]*\/>)/, '$1<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>' + foot + '</oddFooter></headerFooter>');
+  return x;
+}
+function patchPrintSetup(u8, headRow) {
+  const cfb = XLSX.CFB.read(u8, { type: 'array' });
+  const out = XLSX.CFB.utils.cfb_new({ root: 'R' });
+  cfb.FullPaths.forEach((p, i) => {
+    const e = cfb.FileIndex[i];
+    if (!e || !e.content || /\/$/.test(p) || /Sh33tJ5/.test(p)) return;
+    const rel = p.replace(/^Root Entry\//, '');
+    let content = e.content;
+    if (/^xl\/worksheets\/sheet1\.xml$/.test(rel)) {
+      content = new TextEncoder().encode(patchPrintXml(new TextDecoder('utf-8').decode(content), headRow));
+    }
+    XLSX.CFB.utils.cfb_add(out, rel, content);
+  });
+  return XLSX.CFB.write(out, { fileType: 'zip', type: 'array' });
+}
+function saveXlsxBytes(bytes, filename) {
+  const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 function saveExcel() {
   const d = filtered(); if (!d.length) { toast('Tidak ada data untuk diekspor', 2000); return; }
-  const aoa = [['Tanggal', 'Keterangan', 'Kategori', 'Jumlah (Rp)']]; let tot = 0;
-  d.forEach(r => { aoa.push([tglLabel(r.tanggal), r.keterangan, r.kategori, r.jumlah]); tot += r.jumlah; });
-  aoa.push(['TOTAL', '', '', tot]);
-  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 12 }, { wch: 40 }, { wch: 16 }, { wch: 16 }];
-  for (let r = 1; r < aoa.length; r++) { const c = ws[XLSX.utils.encode_cell({ r, c: 3 })]; if (c) { c.t = 'n'; c.z = '#,##0'; } }
-  for (let c = 0; c < 4; c++) { const h = ws[XLSX.utils.encode_cell({ r: 0, c })]; if (h) h.s = { font: { bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: '1F3B73' } } }; }
+  const ms = [...new Set(d.map(r => r.bulan))].sort();
+  const periode = ms.length === 1 ? bulanLabel(ms[0]) : bulanLabel(ms[0]) + ' – ' + bulanLabel(ms[ms.length - 1]);
+  const q = $('#fSearch').value.trim();
+  const now = new Date();
+  const stamp = now.getDate() + ' ' + MONTHS[now.getMonth()] + ' ' + now.getFullYear();
+  const aoa = [], kinds = [], merges = [];
+  const add = (kind, vals) => { aoa.push(vals); kinds.push(kind); return aoa.length - 1; };
+  const mergeAD = r => merges.push({ s: { r, c: 0 }, e: { r, c: 3 } });
+  const mergeAC = r => merges.push({ s: { r, c: 0 }, e: { r, c: 2 } });
+
+  mergeAD(add('title',  ['LAPORAN KAS BESAR', '', '', '']));
+  mergeAD(add('period', ['PERIODE: ' + periode.toUpperCase(), '', '', '']));
+  mergeAD(add('info',   ['Dicetak: ' + stamp + (q ? '   •   Filter: "' + q + '"' : ''), '', '', '']));
+  add('gap', ['', '', '', '']);
+  const headRow = add('head', ['Tanggal', 'Keterangan', 'Kategori', 'Jumlah (Rp)']);
+  let tot = 0;
+  d.forEach(r => { add('item', [tglLabel(r.tanggal), r.keterangan, r.kategori, r.jumlah]); tot += r.jumlah; });
+  const totRow = add('total', ['TOTAL KAS BESAR  (' + d.length + ' transaksi)', '', '', tot]); mergeAC(totRow);
+  add('gap', ['', '', '', '']);
+  add('gap', ['', '', '', '']);
+  add('signh', ['Dibuat oleh,', 'Diperiksa oleh,', '', 'Mengetahui,']);
+  add('gap', ['', '', '', '']); add('gap', ['', '', '', '']); add('gap', ['', '', '', '']);
+  add('signl', ['( ................. )', '( ................. )', '', '( ................. )']);
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{ wch: 13 }, { wch: 46 }, { wch: 17 }, { wch: 19 }];
+  ws['!merges'] = merges;
+  const H = { title: 30, period: 20, info: 15, gap: 8, head: 24, item: 20, total: 26, signh: 18, signl: 18 };
+  ws['!rows'] = kinds.map(k => H[k] ? { hpt: H[k] } : {});
+  ws['!margins'] = { left: 0.5, right: 0.5, top: 0.6, bottom: 0.7, header: 0.3, footer: 0.3 };
+
+  const F = (o) => Object.assign({ name: XL_FONT, sz: 10 }, o);
+  const al = (h, wrap) => ({ horizontal: h, vertical: 'center', wrapText: !!wrap });
+  let n = 0;
+  kinds.forEach((k, r) => {
+    for (let c = 0; c < 4; c++) {
+      if (k === 'title')  xlSet(ws, r, c, { font: F({ sz: 16, bold: true, color: { rgb: XL_NAVY } }), alignment: al('center') });
+      else if (k === 'period') xlSet(ws, r, c, { font: F({ sz: 11, bold: true, color: { rgb: '444444' } }), alignment: al('center') });
+      else if (k === 'info')   xlSet(ws, r, c, { font: F({ sz: 8, italic: true, color: { rgb: '777777' } }), alignment: al('center') });
+      else if (k === 'head')   xlSet(ws, r, c, { font: F({ bold: true, color: { rgb: 'FFFFFF' } }), fill: { fgColor: { rgb: XL_NAVY } }, border: xlBorder(XL_NAVY), alignment: al(c === 3 ? 'right' : (c === 0 ? 'center' : 'left')) });
+      else if (k === 'item') {
+        const zebra = (r - headRow) % 2 === 0 ? { fill: { fgColor: { rgb: XL_ZEBRA } } } : {};
+        const st = Object.assign({ font: F({}), border: xlBorder(), alignment: al(c === 3 ? 'right' : (c === 0 ? 'center' : 'left'), c === 1) }, zebra);
+        if (c === 3) st.numFmt = '#,##0';
+        xlSet(ws, r, c, st);
+      }
+      else if (k === 'total') xlSet(ws, r, c, { font: F({ sz: 11, bold: true, color: { rgb: XL_NAVY } }), fill: { fgColor: { rgb: 'DCE5F5' } }, border: xlBorder(XL_NAVY, { style: 'medium', color: { rgb: XL_NAVY } }), alignment: al(c === 3 ? 'right' : 'left'), numFmt: '#,##0' });
+      else if (k === 'signh') xlSet(ws, r, c, { font: F({ sz: 10 }), alignment: al('center') });
+      else if (k === 'signl') xlSet(ws, r, c, { font: F({ sz: 10, bold: true }), alignment: al('center') });
+    }
+  });
+  /* angka jumlah = numerik berformat ribuan */
+  kinds.forEach((k, r) => { if (k === 'item' || k === 'total') { const c = ws[XLSX.utils.encode_cell({ r, c: 3 })]; if (c) { c.t = 'n'; c.z = '#,##0'; } } });
+
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Kas Besar');
-  const n = new Date(), ymd = n.getFullYear() + String(n.getMonth() + 1).padStart(2, '0') + String(n.getDate()).padStart(2, '0');
-  XLSX.writeFile(wb, 'Kas_Besar_' + ymd + '.xlsx', { cellStyles: true }); toast('⬇️ Excel diunduh', 2000);
+  wb.Workbook = { Names: [{ Name: '_xlnm.Print_Titles', Sheet: 0, Ref: "'Kas Besar'!$" + (headRow + 1) + ':$' + (headRow + 1) }] };
+  const fname = ms.length === 1 ? 'Kas_Besar_' + bulanLabel(ms[0]).replace(' ', '_') + '.xlsx'
+    : 'Kas_Besar_' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '.xlsx';
+  try {
+    const raw = XLSX.write(wb, { type: 'array', bookType: 'xlsx', cellStyles: true });
+    saveXlsxBytes(patchPrintSetup(new Uint8Array(raw), headRow + 1), fname);
+  } catch (e) {
+    console.warn('Patch pengaturan cetak gagal, simpan tanpa pengaturan cetak:', e);
+    XLSX.writeFile(wb, fname, { cellStyles: true });
+  }
+  toast('⬇️ Excel diunduh', 2000);
 }
 function openDel() {
   const m = {}; allKasBesar.forEach(r => m[r.bulan] = (m[r.bulan] || 0) + 1);
